@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎰 GÜLER CASINO - Blackjack, Slot, Sweet Bonanza, Rulet & Gates of Olympus 🎲</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body { font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif; min-height: 100vh; position: relative; overflow-x: hidden; transition: background 0.3s ease; }
+        
+        body.blackjack-bg { background: linear-gradient(135deg, #0a2a0a 0%, #051505 100%); }
+        body.slot-bg { background: linear-gradient(135deg, #2a1a0a 0%, #1a0a00 100%); }
+        body.bonanza-bg { background: linear-gradient(135deg, #1a3a2a 0%, #0e2a1a 100%); }
+        body.roulette-bg { background: linear-gradient(135deg, #2a0a0a 0%, #1a0505 100%); }
+        body.olympus-bg { background: linear-gradient(135deg, #0a0a2a 0%, #05051a 100%); }
+        
+        .animated-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .floating-card { position: absolute; font-size: 50px; opacity: 0.08; animation: floatCard 20s linear infinite; }
+        @keyframes floatCard { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.12; } 90% { opacity: 0.12; } 100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; } }
+        
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); z-index: 1000; display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: linear-gradient(145deg, #1a2a1a, #0e1a0e); padding: 40px; border-radius: 60px; border: 2px solid #ffd700; max-width: 500px; width: 90%; text-align: center; }
+        .modal-content h2 { color: #ffd966; margin-bottom: 20px; font-size: 32px; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 25px; }
+        .tab-btn { flex: 1; background: #2c2c2c; color: #f3e3b5; padding: 12px; border-radius: 50px; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: linear-gradient(145deg, #d4a017, #b8860b); color: white; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; animation: fadeIn 0.3s ease; }
+        .modal-content input { width: 100%; padding: 15px; margin: 10px 0; border-radius: 50px; border: none; background: #fff2cf; font-size: 16px; font-weight: bold; text-align: center; }
+        .modal-content button { width: 100%; margin-top: 15px; background: linear-gradient(145deg, #d4a017, #b8860b); padding: 14px; font-size: 18px; border: none; color: white; font-weight: bold; border-radius: 50px; cursor: pointer; }
+        .code-input-area { margin-top: 20px; padding-top: 20px; border-top: 1px solid #ffd96655; }
+        .small-btn { background: #2c5a2a; padding: 8px; font-size: 14px; }
+        .password-rule { font-size: 11px; color: #ffaa88; text-align: left; margin-top: 5px; }
+        
+        .volume-control { position: fixed; bottom: 20px; right: 20px; background: rgba(0,0,0,0.7); padding: 10px 15px; border-radius: 50px; z-index: 10; display: flex; gap: 10px; align-items: center; backdrop-filter: blur(5px); }
+        .volume-control input { width: 100px; cursor: pointer; }
+        
+        .main-container { position: relative; z-index: 2; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .game-panel { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px); border-radius: 64px; padding: 25px 30px; width: 100%; max-width: 1400px; border: 2px solid rgba(218, 165, 32, 0.5); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid rgba(218, 165, 32, 0.5); }
+        .casino-title { font-size: 28px; font-weight: bold; color: #ffd966; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+        .balance-area { background: linear-gradient(135deg, #1e2a1a, #0f1a0c); padding: 12px 28px; border-radius: 60px; font-size: 28px; font-weight: bold; color: #ffd966; border: 1px solid #ffd966aa; cursor: pointer; transition: 0.2s; }
+        .balance-area:hover { transform: scale(1.02); background: #2a3a2a; }
+        .user-info { display: flex; gap: 15px; align-items: center; background: #000000aa; padding: 8px 20px; border-radius: 50px; }
+        .nav-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+        .nav-btn { background: linear-gradient(145deg, #2c2c2c, #1f1f1f); border: none; padding: 10px 20px; border-radius: 50px; font-size: 14px; font-weight: bold; color: #f3e3b5; cursor: pointer; box-shadow: 0 4px 0 #111; }
+        .nav-btn.active { background: linear-gradient(145deg, #d4a017, #b8860b); color: white; }
+        .game-view { display: none; animation: fadeIn 0.4s ease; }
+        .game-view.active-view { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Blackjack */
+        .bj-table { background: linear-gradient(145deg, #116530, #0a4a22); border-radius: 60px; padding: 30px; border: 3px solid #daa520; }
+        .dealer-area, .player-area { background: rgba(0, 30, 10, 0.5); border-radius: 40px; padding: 20px; margin-bottom: 25px; }
+        .cards { display: flex; flex-wrap: wrap; gap: 15px; margin: 15px 0; min-height: 130px; }
+        .card { background: white; width: 85px; height: 120px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; font-size: 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.4); animation: dropCard 0.35s cubic-bezier(0.34, 1.2, 0.64, 1); }
+        @keyframes dropCard { 0% { transform: translateY(-250px) rotate(-15deg); opacity: 0; } 70% { transform: translateY(8px); } 100% { transform: translateY(0) rotate(0deg); opacity: 1; } }
+        .card.red { color: #c33; }
+        .card.black { color: #222; }
+        .card .suit { font-size: 48px; }
+        
+        /* Slot */
+        .guler-slot { background: linear-gradient(145deg, #2a1a0a, #1a0a00); border-radius: 40px; padding: 30px; border: 3px solid #ffd700; box-shadow: 0 0 30px rgba(255,215,0,0.3); }
+        .slot-header { text-align: center; margin-bottom: 20px; font-size: 32px; font-weight: bold; color: #ffd700; text-shadow: 0 0 10px #ff8800; letter-spacing: 3px; }
+        .guler-reels { display: flex; justify-content: center; gap: 20px; margin: 30px 0; background: #000; padding: 20px; border-radius: 30px; border: 2px solid #daa520; }
+        .reel { background: radial-gradient(circle at 30% 35%, #fff8e7, #ffe4b5); width: 130px; height: 150px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 85px; box-shadow: inset 0 0 0 3px #b8860b, 0 10px 20px black; color: #2c2c2c; animation: dropSymbol 0.2s ease-out; }
+        @keyframes dropSymbol { 0% { transform: translateY(-300px) rotate(180deg); opacity: 0; } 100% { transform: translateY(0) rotate(0deg); opacity: 1; } }
+        .slot-mode-buttons { display: flex; gap: 15px; justify-content: center; margin: 20px 0; }
+        .mode-btn { padding: 8px 25px; font-size: 16px; background: #2c2c2c; box-shadow: 0 3px 0 #111; }
+        .mode-btn.active-mode { background: #d4a017; color: white; }
+        .slot-jackpot { text-align: center; margin-top: 15px; font-size: 14px; color: #ffaa66; }
+        
+        /* Sweet Bonanza */
+        .bonanza-container { background: linear-gradient(145deg, #1a3a2a, #0e2a1a); border-radius: 40px; padding: 25px; border: 2px solid #ffd700; position: relative; overflow: hidden; }
+        .sweet-header { text-align: center; margin-bottom: 20px; font-size: 28px; font-weight: bold; color: #ffd966; }
+        .bonanza-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 550px; margin: 20px auto; padding: 20px; border-radius: 40px; background: rgba(255,215,0,0.1); position: relative; }
+        .bonanza-cell { background: linear-gradient(145deg, #fff5e0, #ffe0b5); aspect-ratio: 1; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 45px; box-shadow: 0 6px 0 #b57c1c; animation: dropFruitSlow 0.5s cubic-bezier(0.34, 1.2, 0.64, 1); position: relative; }
+        @keyframes dropFruitSlow { 0% { transform: translateY(-300px) scale(0.2) rotate(-10deg); opacity: 0; } 60% { transform: translateY(10px); } 100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; } }
+        .win-badge { position: absolute; top: -15px; right: -15px; background: #ffd700; color: #000; font-size: 14px; font-weight: bold; padding: 4px 8px; border-radius: 20px; animation: bounceWin 0.5s ease; z-index: 10; }
+        @keyframes bounceWin { 0% { transform: scale(0); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .explode { animation: explodeSlow 0.6s forwards !important; }
+        @keyframes explodeSlow { 0% { transform: scale(1); background: #fff5e0; } 30% { transform: scale(1.3); background: radial-gradient(circle, #ffcc44, #ff8844); box-shadow: 0 0 30px orange; } 100% { transform: scale(0.8); opacity: 0.5; } }
+        .highlight { animation: pulse 0.3s ease-in-out 4; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); background: #ffe4b5; } }
+        
+        .hand-animation { position: fixed; font-size: 80px; pointer-events: none; z-index: 100; animation: handSwipe 0.8s ease-out forwards; }
+        @keyframes handSwipe { 0% { transform: translateX(-100px) rotate(-30deg); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(200px) rotate(30deg); opacity: 0; } }
+        
+        /* Rulet */
+        .roulette-container { background: linear-gradient(145deg, #1a0a0a, #0a0505); border-radius: 60px; padding: 30px; text-align: center; border: 3px solid #ffd700; position: relative; }
+        .roulette-container::before { content: "🎲"; position: absolute; top: 10px; left: 20px; font-size: 40px; opacity: 0.3; }
+        .roulette-container::after { content: "🎲"; position: absolute; bottom: 10px; right: 20px; font-size: 40px; opacity: 0.3; }
+        .roulette-result-display { font-size: 72px; font-weight: bold; margin: 20px; padding: 20px; background: #000000cc; border-radius: 60px; display: inline-block; min-width: 250px; border: 2px solid #ffd700; color: #ffd700; text-shadow: 0 0 10px #ff8800; }
+        .roulette-numbers { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; max-width: 750px; margin: 25px auto; background: rgba(0,0,0,0.5); padding: 20px; border-radius: 50px; }
+        .roulette-num { padding: 15px 10px; border-radius: 50px; text-align: center; cursor: pointer; font-weight: bold; font-size: 18px; transition: 0.1s; color: white; border: 2px solid #ffd966aa; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .roulette-num:hover { transform: scale(1.05); border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+        .roulette-num.selected { background: #ffd700 !important; color: #000; box-shadow: 0 0 20px gold; border-color: #ffd700; }
+        
+        /* GATES OF OLYMPUS - RESİMDEKİ GİBİ */
+        .olympus-container { background: linear-gradient(145deg, #0a0a2a, #050520); border-radius: 60px; padding: 30px; text-align: center; border: 3px solid #ffd700; position: relative; }
+        .olympus-title { font-size: 28px; font-weight: bold; color: #ffd700; margin-bottom: 20px; text-shadow: 0 0 10px #ff8800; }
+        .olympus-subtitle { font-size: 14px; color: #ffcc88; margin-bottom: 20px; }
+        .olympus-bonus { background: #000000aa; border-radius: 40px; padding: 20px; margin: 20px 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+        .bonus-item { flex: 1; min-width: 150px; background: rgba(255,215,0,0.1); border-radius: 30px; padding: 15px; border: 1px solid #ffd966; }
+        .bonus-item h4 { color: #ffd966; font-size: 14px; }
+        .bonus-item .price { font-size: 24px; font-weight: bold; color: #ffd700; }
+        .bonus-item button { background: linear-gradient(145deg, #d4a017, #b8860b); padding: 8px 20px; font-size: 14px; margin-top: 10px; }
+        .olympus-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 500px; margin: 20px auto; background: rgba(0,0,0,0.5); padding: 20px; border-radius: 30px; }
+        .olympus-symbol { background: linear-gradient(145deg, #fff8e7, #ffe4b5); aspect-ratio: 1; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: 0 5px 0 #b57c1c; animation: dropSymbol 0.3s ease-out; }
+        .olympus-info { display: flex; justify-content: space-between; margin: 20px 0; padding: 15px; background: #000000aa; border-radius: 40px; flex-wrap: wrap; gap: 15px; }
+        .info-box { text-align: center; }
+        .info-box span { color: #ffcc88; font-size: 12px; }
+        .info-box .value { color: #ffd700; font-size: 20px; font-weight: bold; }
+        .turbo-text { margin-top: 15px; font-size: 12px; color: #ffaa66; font-style: italic; }
+        
+        .bonanza-info-panel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 15px; background: rgba(0,0,0,0.6); border-radius: 30px; padding: 20px; margin: 20px 0; }
+        .info-card { flex: 1; min-width: 120px; background: rgba(0,0,0,0.5); border-radius: 20px; padding: 12px; text-align: center; border: 1px solid #ffd966aa; }
+        .info-card-title { font-size: 11px; color: #ffcc88; }
+        .info-card-value { font-size: 18px; font-weight: bold; color: #ffd966; }
+        
+        button { background: linear-gradient(145deg, #2c5a2a, #1e3a1a); border: none; color: #ffe3a3; font-weight: bold; padding: 12px 28px; border-radius: 60px; font-size: 17px; cursor: pointer; box-shadow: 0 5px 0 #0f2a0a; transition: 0.05s linear; }
+        button:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f2a0a; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .message-area { background: #000000aa; border-radius: 30px; padding: 12px; margin-top: 20px; text-align: center; color: #ffefb9; }
+        .result-area { background: #1a3a1a; border-radius: 30px; padding: 15px; margin-top: 15px; text-align: center; font-size: 20px; font-weight: bold; color: #ffd966; animation: fadeIn 0.5s; }
+        
+        .turbo-active { background: #d4a017 !important; color: white !important; animation: pulseTurbo 1s infinite; }
+        @keyframes pulseTurbo { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        @media (max-width: 800px) { .card { width: 65px; height: 95px; font-size: 22px; } .reel { width: 80px; height: 100px; font-size: 55px; } .bonanza-cell { font-size: 30px; } .roulette-numbers { grid-template-columns: repeat(5, 1fr); } .roulette-result-display { font-size: 48px; } .olympus-symbol { font-size: 25px; } }
+        
+        .code-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a2a1a; padding: 30px; border-radius: 40px; border: 2px solid #ffd700; z-index: 1001; display: none; flex-direction: column; gap: 15px; min-width: 300px; }
+        .code-modal input { padding: 12px; border-radius: 30px; border: none; background: #fff2cf; text-align: center; font-size: 16px; }
+        .code-modal button { margin: 0; }
+    </style>
+</head>
+<body class="blackjack-bg">
+
+<div class="animated-bg" id="animatedBg"></div>
+<div class="volume-control"><span>🔊</span><input type="range" id="volumeSlider" min="0" max="100" value="25"><span id="volumeIcon">🔊</span></div>
+
+<div id="codeModal" class="code-modal"><h3 style="color:#ffd966;">🎁 PARA KODU GİR</h3><input type="text" id="codeInputModal" placeholder="Kod"><button id="submitCodeBtn">💎 KULLAN</button><button id="closeCodeModal" style="background:#8b0000;">KAPAT</button></div>
+
+<div id="authModal" class="modal">
+    <div class="modal-content">
+        <h2>🎰 GÜLER CASINO</h2>
+        <div class="tab-buttons"><div class="tab-btn active" data-tab="login">🔐 GİRİŞ YAP</div><div class="tab-btn" data-tab="register">📝 HESAP OLUŞTUR</div></div>
+        <div id="loginTab" class="tab-pane active"><input type="text" id="loginUsername" placeholder="Kullanıcı Adı"><input type="password" id="loginPassword" placeholder="Şifre"><button id="loginBtn">🎰 GİRİŞ YAP</button></div>
+        <div id="registerTab" class="tab-pane"><input type="text" id="regUsername" placeholder="Kullanıcı Adı"><input type="password" id="regPassword" placeholder="Şifre (en az 4 karakter)"><input type="password" id="regConfirmPassword" placeholder="Şifreyi Tekrar"><button id="registerBtn">✅ HESAP OLUŞTUR</button></div>
+        <div class="code-input-area"><h3 style="color:#ffd966;">🎁 SABİT PARA KODU</h3><input type="text" id="codeInput" placeholder="Kodu gir (GULER3000)"><button id="redeemCodeBtn" class="small-btn">💎 Kodu Kullan</button><p style="font-size:11px; margin-top:8px; color:#ffcc88;">🎯 SABİT KOD: GULER3000 (3000TL) - HER GÜN 1 KEZ KULLANILABİLİR</p><p style="font-size:11px; color:#ffcc88;">🔥 ÖZEL KODLAR: GULER100 (55.000TL), HALIL200 (75.000TL) - HER HESAPTA 2 KEZ</p></div>
+    </div>
+</div>
+
+<div class="main-container" id="mainGame" style="display: none;">
+    <div class="game-panel">
+        <div class="top-bar">
+            <div class="casino-title">🎰 GÜLER CASINO</div>
+            <div class="balance-area" id="balanceArea"><span>💰 KREDİ:</span> <span id="balanceAmount">0</span> ₺</div>
+            <div class="user-info"><span id="userNameDisplay">Oyuncu</span><button id="logoutBtn" style="background:#8b0000; padding:5px 15px;">🚪 Çıkış</button></div>
+            <div class="nav-buttons"><button class="nav-btn active" data-game="blackjack">🃏 BLACKJACK</button><button class="nav-btn" data-game="slot">🎰 SLOT</button><button class="nav-btn" data-game="bonanza">🍬 BONANZA</button><button class="nav-btn" data-game="roulette">🎲 RULET</button><button class="nav-btn" data-game="olympus">⚡ OLYMPUS</button></div>
+        </div>
+
+        <!-- Blackjack -->
+        <div id="blackjackView" class="game-view active-view">
+            <div class="bj-table">
+                <div style="margin-bottom:15px; display:flex; gap:10px; justify-content:flex-end;"><button id="becomeDealerBtn" style="background:#d4a017; padding:5px 15px;">🎭 KURPİYER OL</button></div>
+                <div class="dealer-area"><div class="role" id="dealerRole">🤖 KURPİYER</div><div class="cards" id="dealerCards"></div><div class="score" id="dealerScore">Puan: ?</div></div>
+                <div class="player-area"><div class="role" id="playerRole">🧑‍🎤 SİZ</div><div class="cards" id="playerCards"></div><div class="score" id="playerScore">Puan: 0</div></div>
+                <div style="background:#00000099; border-radius:50px; padding:15px; display:flex; gap:15px; flex-wrap:wrap;">
+                    <span>🎲 BAHİS:</span><input type="number" id="betAmount" value="100" min="10" step="10" style="background:#efe6cf; border-radius:40px; padding:8px; width:120px;">
+                    <button id="dealBtn">♠️ DAĞIT ♥️</button><button id="hitBtn">🃏 KART ÇEK</button><button id="standBtn">✋ DUR</button>
+                </div>
+                <div class="message-area" id="bjMessage">🎲 Bahis girip 'DAĞIT' ile başla!</div>
+            </div>
+        </div>
+
+        <!-- Slot -->
+        <div id="slotView" class="game-view">
+            <div class="guler-slot">
+                <div class="slot-header">🎰 GÜLER SLOT MAKİNELERİ 🎰</div>
+                <div class="guler-reels"><div class="reel" id="reel1">🍒</div><div class="reel" id="reel2">🍒</div><div class="reel" id="reel3">🍒</div></div>
+                <div style="background:linear-gradient(145deg,#1a4a1a,#0e3a0e); padding:15px 25px; border-radius:80px; width:fit-content; margin:0 auto 25px;">
+                    <span style="color:#d4ffa2;">🎰 BAHİS MİKTARI</span>
+                    <input type="number" id="slotBet" value="50" min="10" step="10" style="background:#0f2a0a; border:2px solid #6fbf4c; padding:12px; border-radius:50px; width:130px; color:#f5e56b;">
+                    <button id="spinBtn" style="background:linear-gradient(145deg,#c97e00,#a55d00); font-size:20px;">🌀 ÇEVİR</button>
+                </div>
+                <div class="slot-mode-buttons"><button id="singleSpinMode" class="mode-btn active-mode">🎲 TEKLİ</button><button id="tripleSpinMode" class="mode-btn">🎲🎲 ÜÇLÜ</button><button id="turboSpinMode" class="mode-btn turbo-btn">⚡ TURBO</button></div>
+                <div class="slot-jackpot">💎 GRAND JACKPOT: 10.000x 💎</div>
+                <div class="message-area" id="slotMessage">💎 GÜLER SLOT! Büyük kazançlar sizi bekliyor!</div>
+            </div>
+        </div>
+
+        <!-- Sweet Bonanza -->
+        <div id="bonanzaView" class="game-view">
+            <div class="bonanza-container">
+                <div class="sweet-header">🍬 SWEET BONANZA 🍬</div>
+                <div class="bonanza-grid" id="bonanzaGrid"></div>
+                <div class="bonanza-info-panel">
+                    <div class="info-card"><div class="info-card-title">💎 TOPLAM BAĞIŞ</div><div class="info-card-value" id="totalBet">0 ₺</div></div>
+                    <div class="info-card"><div class="info-card-title">🎯 TUR KAZANCI</div><div class="info-card-value" id="turKazanc">0 ₺</div></div>
+                    <div class="info-card"><div class="info-card-title">💰 KREDİ</div><div class="info-card-value" id="creditDisplay">0 ₺</div></div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 20px; margin: 20px 0; flex-wrap: wrap;">
+                    <div style="background:#000000aa; border-radius:50px; padding:10px 20px;"><span style="color:#ffcc88;">BAĞIŞ: </span><button id="decreaseBet" style="padding:5px 15px;">-</button><span id="currentDonation" style="color:#ffd966; font-size:24px; font-weight:bold; margin:0 15px;">30</span><button id="increaseBet" style="padding:5px 15px;">+</button><span style="color:#ffcc88;"> ₺</span></div>
+                    <button id="bonanzaSpinBtn" style="background:linear-gradient(145deg,#d4a017,#b8860b);">🍭 PATLAT</button>
+                    <button id="bonanzaTurboBtn" style="background:linear-gradient(145deg,#c97e00,#a55d00);">⚡ TURBO MOD</button>
+                </div>
+                <div class="result-area" id="bonanzaResult">🎯 TUR SONUCU: -</div>
+                <div class="message-area" id="bonanzaMessage">🎈 3+ eşleşme kazanç! Turbo mod sürekli çevirir, arada el uzatır!</div>
+            </div>
+        </div>
+
+        <!-- Rulet -->
+        <div id="rouletteView" class="game-view">
+            <div class="roulette-container">
+                <h3 style="color:#ffd700; margin-bottom:20px;">🎡 GÜLER RULET MASASI 🎡</h3>
+                <div class="roulette-result-display" id="rouletteResult">?</div>
+                <div style="display: flex; gap: 15px; justify-content: center; margin: 15px 0;">
+                    <input type="number" id="rouletteBet" value="100" min="10" step="10" style="padding:10px; border-radius:30px; background:#fff2cf;">
+                    <button id="rouletteSpinBtn">🎲 SAYI ÇEK</button>
+                </div>
+                <div class="roulette-numbers" id="rouletteNumbers"></div>
+                <div class="color-bet"><button id="betRed" class="color-btn red-btn">🔴 KIRMIZI (x2)</button><button id="betBlack" class="color-btn black-btn">⚫ SİYAH (x2)</button></div>
+                <div class="message-area" id="rouletteMessage">Bir sayı veya renk seç! Sayıların üzerine tıkla</div>
+            </div>
+        </div>
+
+        <!-- GATES OF OLYMPUS - RESİMDEKİ GİBİ -->
+        <div id="olympusView" class="game-view">
+            <div class="olympus-container">
+                <div class="olympus-title">⚡ GATES OF OLYMPUS ⚡</div>
+                <div class="olympus-subtitle">50,000 X BAHSE KADAR KAZANIN</div>
+                
+                <div class="olympus-bonus">
+                    <div class="bonus-item">
+                        <h4>🎰 SATIN AL</h4>
+                        <div class="price">FREESPIN<br>2.000,00 ₺</div>
+                        <button id="buyFreeSpinOlympus">SATIN AL</button>
+                    </div>
+                    <div class="bonus-item">
+                        <h4>⭐ SATIN AL</h4>
+                        <div class="price">SÜPER FREESPINLER<br>10.000,00 ₺</div>
+                        <button id="buySuperFreeSpinOlympus">SATIN AL</button>
+                    </div>
+                </div>
+                
+                <div class="olympus-grid" id="olympusGrid">
+                    <!-- 5x5 grid js ile doldurulacak -->
+                </div>
+                
+                <div class="olympus-info">
+                    <div class="info-box"><span>🎯 KAZANIN</span><div class="value" id="olympusWin">0 ₺</div></div>
+                    <div class="info-box"><span>🎲 ÖZELLİK KAZANMAK İÇİN</span><div class="value">ÇİFTE SANS</div></div>
+                    <div class="info-box"><span>🔘 KAPALI</span><div class="value">-</div></div>
+                </div>
+                
+                <div style="display: flex; justify-content: center; gap: 20px; margin: 20px 0; flex-wrap: wrap;">
+                    <div style="background:#000000aa; border-radius:50px; padding:10px 20px;">
+                        <span style="color:#ffcc88;">KREDİ: </span><span id="olympusCredit" style="color:#ffd966; font-size:20px;">0</span>
+                        <span style="color:#ffcc88;"> ₺</span>
+                    </div>
+                    <div style="background:#000000aa; border-radius:50px; padding:10px 20px;">
+                        <span style="color:#ffcc88;">BAHİS: </span><input type="number" id="olympusBet" value="20" min="5" step="5" style="width:80px; background:#fff2cf; border-radius:30px; padding:5px; text-align:center;">
+                        <span style="color:#ffcc88;"> ₺</span>
+                    </div>
+                    <button id="olympusSpinBtn" style="background:linear-gradient(145deg,#d4a017,#b8860b);">🎰 ÇEVİR</button>
+                    <button id="olympusAutoBtn" style="background:linear-gradient(145deg,#c97e00,#a55d00);">⚡ OTOMATİK OYUN</button>
+                </div>
+                
+                <div class="turbo-text">🔥 TURBO SPİN İÇİN BOŞLUK TUŞUNA BASILI TUTUN 🔥</div>
+                <div class="message-area" id="olympusMessage">🎰 Gates of Olympus! 5x5 grid, 8 sembol, yüksek kazançlar!</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<audio id="bgMusic" loop preload="auto"><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg"></audio>
+<audio id="cardSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/card-shuffle-1.mp3" type="audio/mpeg"></audio>
+<audio id="winSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg"></audio>
+<audio id="loseSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/failure-drum-01.mp3" type="audio/mpeg"></audio>
+<audio id="explodeSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/bomb-explosion-01.mp3" type="audio/mpeg"></audio>
+<audio id="jackpotSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/trumpet-fanfare-01.mp3" type="audio/mpeg"></audio>
+<audio id="handSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/swoosh-01.mp3" type="audio/mpeg"></audio>
+<audio id="slotSpinSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/machine-roll-01.mp3" type="audio/mpeg"></audio>
+<audio id="chipSound" preload="auto"><source src="https://www.soundjay.com/misc/sounds/coin-drop-01.mp3" type="audio/mpeg"></audio>
+
+<script>
+    let dailyCodeUsage = JSON.parse(localStorage.getItem('dailyCodeUsage')) || {};
+    let userCodeUsage = JSON.parse(localStorage.getItem('userCodeUsage')) || {};
+    
+    function playSound(soundId) { let sound = document.getElementById(soundId); if(sound && volumeSlider) { let cloned = sound.cloneNode(); cloned.volume = volumeSlider.value / 100; cloned.play().catch(e=>{}); } }
+    
+    function changeBackground(game) {
+        document.body.className = '';
+        if(game === 'blackjack') document.body.classList.add('blackjack-bg');
+        else if(game === 'slot') document.body.classList.add('slot-bg');
+        else if(game === 'bonanza') document.body.classList.add('bonanza-bg');
+        else if(game === 'roulette') document.body.classList.add('roulette-bg');
+        else if(game === 'olympus') document.body.classList.add('olympus-bg');
+    }
+    
+    const bgMusic = document.getElementById('bgMusic');
+    const volumeSlider = document.getElementById('volumeSlider');
+    if(bgMusic) { bgMusic.volume = 0.25; bgMusic.loop = true; }
+    if(volumeSlider) volumeSlider.addEventListener('input', function(e) { if(bgMusic) bgMusic.volume = e.target.value / 100; });
+    function playBackgroundMusic() { if(bgMusic) bgMusic.play().catch(e=>console.log("Ses için tıklama gerekli")); }
+    
+    let users = {};
+    try { const saved = localStorage.getItem('casinoUsers'); if(saved) users = JSON.parse(saved); } catch(e) {}
+    let currentUser = null, balance = 0;
+    function validatePassword(p) { return p.length < 4 ? "Şifre en az 4 karakter!" : null; }
+    function saveUserData() { if(currentUser) { users[currentUser.username].balance = balance; localStorage.setItem('casinoUsers', JSON.stringify(users)); } }
+    function updateBalanceDisplay() { 
+        document.getElementById('balanceAmount').innerText = balance; 
+        document.getElementById('creditDisplay').innerText = balance + ' ₺';
+        document.getElementById('olympusCredit').innerText = balance;
+    }
+    
+    // KOD MODAL
+    document.getElementById('balanceArea').onclick = () => { document.getElementById('codeModal').style.display = 'flex'; };
+    document.getElementById('closeCodeModal').onclick = () => { document.getElementById('codeModal').style.display = 'none'; };
+    document.getElementById('submitCodeBtn').onclick = () => {
+        if(!currentUser) { alert("Önce giriş yapmalısın!"); document.getElementById('codeModal').style.display = 'none'; return; }
+        let code = document.getElementById('codeInputModal').value.toUpperCase();
+        if(code === 'GULER3000') {
+            let today = new Date().toDateString();
+            if(!dailyCodeUsage[currentUser.username]) dailyCodeUsage[currentUser.username] = {};
+            if(dailyCodeUsage[currentUser.username][today]) { alert("❌ Bu kodu bugün zaten kullandın!"); document.getElementById('codeModal').style.display = 'none'; return; }
+            balance += 3000;
+            dailyCodeUsage[currentUser.username][today] = true;
+            localStorage.setItem('dailyCodeUsage', JSON.stringify(dailyCodeUsage));
+            saveUserData(); updateBalanceDisplay();
+            alert('🎉 3000 TL kazandınız! (Günlük kod)');
+            playSound('winSound');
+            document.getElementById('codeModal').style.display = 'none';
+            return;
+        }
+        const validCodes = { 'GULER100': 55000, 'HALIL200': 75000 };
+        if(!validCodes[code]) { alert("❌ Geçersiz kod!"); document.getElementById('codeModal').style.display = 'none'; return; }
+        if(!userCodeUsage[currentUser.username]) userCodeUsage[currentUser.username] = {};
+        if(!userCodeUsage[currentUser.username][code]) userCodeUsage[currentUser.username][code] = 0;
+        if(userCodeUsage[currentUser.username][code] >= 2) { alert("❌ Bu kodu zaten 2 kez kullandın!"); document.getElementById('codeModal').style.display = 'none'; return; }
+        balance += validCodes[code];
+        userCodeUsage[currentUser.username][code]++;
+        localStorage.setItem('userCodeUsage', JSON.stringify(userCodeUsage));
+        saveUserData(); updateBalanceDisplay(); 
+        alert('🎉 ' + validCodes[code] + ' TL kazandınız! (Bu kodu ' + userCodeUsage[currentUser.username][code] + '/2 kez kullandınız)');
+        playSound('winSound');
+        document.getElementById('codeModal').style.display = 'none';
+    };
+    
+    // BLACKJACK
+    let deck = [], playerHand = [], dealerHand = [], gameActive = false, playerStood = false, currentBetBJ = 100, isPlayerDealer = false;
+    function createDeck() { let suits=['♠','♥','♣','♦'], values=['2','3','4','5','6','7','8','9','10','J','Q','K','A'], nd=[]; for(let s of suits) for(let v of values) nd.push({val:v, suit:s}); for(let i=nd.length-1;i>0;i--) { let j=Math.floor(Math.random()*(i+1)); [nd[i],nd[j]]=[nd[j],nd[i]]; } return nd; }
+    function cardValue(c) { if(c.val==='A') return 11; if(['K','Q','J'].includes(c.val)) return 10; return parseInt(c.val); }
+    function handTotal(h) { let t=0,a=0; for(let c of h) { let v=cardValue(c); t+=v; if(c.val==='A') a++; } while(t>21 && a>0) { t-=10; a--; } return t; }
+    function displayCards(container, hand, hideFirst) { if(!container) return; container.innerHTML=''; for(let i=0;i<hand.length;i++) { let c=hand[i]; if(hideFirst && i===0) { let bc=document.createElement('div'); bc.className='card'; bc.style.background='#2e2e2e'; bc.innerHTML='<div style="font-size:42px;">?</div>'; container.appendChild(bc); } else { let cd=document.createElement('div'); cd.className='card '+(c.suit==='♥'||c.suit==='♦'?'red':'black'); cd.innerHTML='<div>'+c.val+'</div><div class="suit">'+c.suit+'</div>'; container.appendChild(cd); } } }
+    function updateUI() { updateBalanceDisplay(); if(playerHand) playerScoreSpan.innerText='Puan: '+handTotal(playerHand); displayCards(playerCardsDiv,playerHand,false); let hideDealer=(gameActive && !playerStood && !isPlayerDealer); displayCards(dealerCardsDiv,dealerHand,hideDealer); if(!hideDealer && dealerHand) dealerScoreSpan.innerText='Puan: '+handTotal(dealerHand); else if(dealerHand) { let vis=0; for(let i=1;i<dealerHand.length;i++) vis+=cardValue(dealerHand[i]); dealerScoreSpan.innerText='Puan: ? ('+vis+'+?)'; } }
+    async function endGame() { gameActive=false; playerStood=false; if(isPlayerDealer) { let pTot=handTotal(playerHand), dTot=handTotal(dealerHand); let msg="", win=0; if(pTot>21) { msg='💥 Bot patladı! +'+currentBetBJ+' ₺'; win=currentBetBJ; playSound('winSound'); } else if(dTot>21) { msg='😞 Siz patladınız! -'+currentBetBJ+' ₺'; win=-currentBetBJ; playSound('loseSound'); } else if(pTot>dTot) { msg='🏆 Bot kazandı! -'+currentBetBJ+' ₺'; win=-currentBetBJ; playSound('loseSound'); } else if(pTot<dTot) { msg='🎉 Siz kazandınız! +'+currentBetBJ+' ₺'; win=currentBetBJ; playSound('winSound'); } else { msg='🤝 Beraberlik'; win=0; } balance+=win; if(balance<0) balance=0; saveUserData(); updateUI(); bjMessageSpan.innerHTML=msg; } else { let pTot=handTotal(playerHand), dTot=handTotal(dealerHand); while(dTot<17 && dealerHand.length) { dealerHand.push(deck.pop()); dTot=handTotal(dealerHand); updateUI(); await new Promise(r=>setTimeout(r,150)); } let msg="", win=0; if(pTot>21) { msg='💥 Patladın! -'+currentBetBJ+' ₺'; win=-currentBetBJ; playSound('loseSound'); } else if(dTot>21) { msg='🎉 Kurpiyer patladı! +'+currentBetBJ+' ₺'; win=currentBetBJ; playSound('winSound'); } else if(pTot>dTot) { msg='🏆 Kazandın! +'+currentBetBJ+' ₺'; win=currentBetBJ; playSound('winSound'); } else if(pTot<dTot) { msg='😞 Kaybettin! -'+currentBetBJ+' ₺'; win=-currentBetBJ; playSound('loseSound'); } else { msg='🤝 Beraberlik'; win=0; } balance+=win; if(balance<0) balance=0; saveUserData(); updateUI(); bjMessageSpan.innerHTML=msg; } hitBtn.disabled=true; standBtn.disabled=true; dealBtn.disabled=false; gameActive=false; displayCards(dealerCardsDiv,dealerHand,false); dealerScoreSpan.innerText='Puan: '+handTotal(dealerHand); }
+    async function startNewGame() { if(gameActive) { bjMessageSpan.innerHTML="⚠️ Önce eli bitir!"; return; } let nb=parseInt(betInput.value); if(isNaN(nb)||nb<10) nb=10; if(nb>balance) { bjMessageSpan.innerHTML='Yetersiz bakiye!'; return; } currentBetBJ=nb; balance-=currentBetBJ; saveUserData(); updateBalanceDisplay(); deck=createDeck(); playerHand=[deck.pop(),deck.pop()]; dealerHand=[deck.pop(),deck.pop()]; gameActive=true; playerStood=false; updateUI(); hitBtn.disabled=false; standBtn.disabled=false; dealBtn.disabled=true; bjMessageSpan.innerHTML='🎲 Yeni el! Bahis: '+currentBetBJ+' ₺'; playSound('cardSound'); if(handTotal(playerHand)===21) { bjMessageSpan.innerHTML='🎉 BLACKJACK! +'+Math.floor(currentBetBJ*1.5)+' ₺'; balance+=Math.floor(currentBetBJ*1.5); saveUserData(); updateUI(); gameActive=false; hitBtn.disabled=true; standBtn.disabled=true; dealBtn.disabled=false; playSound('winSound'); } else if(isPlayerDealer) { bjMessageSpan.innerHTML="🎭 Siz kurpiyersiniz! Bot oynuyor..."; await botTurn(); } }
+    async function botTurn() { if(!isPlayerDealer || !gameActive || playerStood) return; let botTotal=handTotal(dealerHand); await new Promise(r=>setTimeout(r,800)); if(botTotal<17) { dealerHand.push(deck.pop()); updateUI(); playSound('cardSound'); bjMessageSpan.innerHTML="🤖 Bot kart çekti!"; await new Promise(r=>setTimeout(r,600)); botTurn(); } else { playerStood=true; updateUI(); await endGame(); } }
+    async function playerHit() { if(!gameActive||playerStood) return; if(!deck.length) deck=createDeck(); playerHand.push(deck.pop()); updateUI(); playSound('cardSound'); if(handTotal(playerHand)>21) endGame(); }
+    function playerStand() { if(!gameActive) return; playerStood=true; updateUI(); if(isPlayerDealer) { bjMessageSpan.innerHTML="Siz beklediniz, bot oynuyor..."; botTurn(); } else endGame(); }
+    
+    // SLOT
+    const slotSymbols=['🍒','🍋','🍊','🍉','🔔','💎','7️⃣','⭐'];
+    const multipliers={'🍒':2,'🍋':2,'🍊':2,'🍉':3,'🔔':5,'💎':15,'7️⃣':30,'⭐':10};
+    let spinCount=1, turboMode=false;
+    async function doSlotSpin() { let bet=parseInt(document.getElementById('slotBet').value); if(isNaN(bet)||bet<10) bet=10; if(bet>balance) { document.getElementById('slotMessage').innerHTML='Yetersiz bakiye!'; return 0; } balance-=bet; saveUserData(); updateBalanceDisplay(); playSound('slotSpinSound'); for(let i=0;i<12;i++) { document.getElementById('reel1').innerText=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; document.getElementById('reel2').innerText=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; document.getElementById('reel3').innerText=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; await new Promise(r=>setTimeout(r,turboMode?20:60)); } let s1=slotSymbols[Math.floor(Math.random()*slotSymbols.length)], s2=slotSymbols[Math.floor(Math.random()*slotSymbols.length)], s3=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; document.getElementById('reel1').innerText=s1; document.getElementById('reel2').innerText=s2; document.getElementById('reel3').innerText=s3; let win=0, msg=""; if(s1===s2 && s2===s3) { let mul=multipliers[s1]||5; win=bet*mul; msg='🎉 JACKPOT! 3 '+s1+' kazandın! '+mul+'x = '+win+' ₺'; playSound('jackpotSound'); } else if(s1===s2||s2===s3||s1===s3) { let eq=s1===s2?s1:(s2===s3?s2:s1); let mul=multipliers[eq]||2; win=bet*mul; msg='✨ 2 eşleşme! Kazanç: '+mul+'x = '+win+' ₺'; playSound('winSound'); } else { msg='😔 Kaybettin!'; playSound('loseSound'); win=0; } if(win>0) balance+=win; saveUserData(); updateBalanceDisplay(); document.getElementById('slotMessage').innerHTML=msg; return win; }
+    async function spinSlot() { let totalWin=0; for(let i=0;i<spinCount;i++) { let win=await doSlotSpin(); totalWin+=win; if(i<spinCount-1) await new Promise(r=>setTimeout(r,500)); } if(spinCount>1) document.getElementById('slotMessage').innerHTML=`🎰 ${spinCount} el sonucu Toplam Kazanç: ${totalWin} ₺`; }
+    
+    // SWEET BONANZA
+    const bonanzaItems=['🍎','🍒','🍉','🍊','🍋','🍓','🍇']; 
+    let currentDonation=30, bonanzaTurboActive=false, bonanzaTurboInterval=null;
+    function showHandAnimation() { let hand = document.createElement('div'); hand.className = 'hand-animation'; hand.innerHTML = '🖐️✨'; hand.style.left = Math.random() * 70 + 10 + '%'; hand.style.top = Math.random() * 60 + 20 + '%'; document.body.appendChild(hand); playSound('handSound'); setTimeout(() => hand.remove(), 800); }
+    function generateBonanza() { let grid=[]; for(let i=0;i<25;i++) grid.push(bonanzaItems[Math.floor(Math.random()*bonanzaItems.length)]); return grid; }
+    function renderBonanza(grid, winMap={}) { let container=document.getElementById('bonanzaGrid'); if(!container) return; container.innerHTML=''; for(let i=0;i<grid.length;i++) { let cell=document.createElement('div'); cell.className='bonanza-cell'; cell.innerText=grid[i]; if(winMap[i]) { let badge=document.createElement('div'); badge.className='win-badge'; badge.innerText='+'+winMap[i]; cell.appendChild(badge); } container.appendChild(cell); } }
+    async function playBonanzaSingle() {
+        let bet = currentDonation;
+        if(bet > balance) { document.getElementById('bonanzaMessage').innerHTML='❌ Yetersiz bakiye!'; if(bonanzaTurboActive) stopBonanzaTurbo(); return false; }
+        balance -= bet; saveUserData(); updateBalanceDisplay();
+        let newGrid = generateBonanza(); renderBonanza(newGrid); await new Promise(r=>setTimeout(r, 500));
+        if(Math.random() < 0.2) { showHandAnimation(); await new Promise(r=>setTimeout(r, 600)); }
+        let comboMap = new Map(); for(let item of newGrid) comboMap.set(item, (comboMap.get(item)||0)+1);
+        let totalWin = 0, winMap = {};
+        for(let [item, count] of comboMap.entries()) { if(count>=3) { let multiplier = count===3?1.5:(count===4?2.5:4); let winAmount = Math.floor(bet * multiplier); totalWin += winAmount; for(let i=0;i<newGrid.length;i++) if(newGrid[i]===item) winMap[i] = winAmount; } }
+        renderBonanza(newGrid, winMap);
+        let resultDiv = document.getElementById('bonanzaResult');
+        let msgDiv = document.getElementById('bonanzaMessage');
+        let turKazancSpan = document.getElementById('turKazanc');
+        if(totalWin > 0) {
+            msgDiv.innerHTML = `🍬 PATLAMA BAŞLIYOR...`;
+            let cells = document.querySelectorAll('.bonanza-cell');
+            for(let i=0;i<cells.length;i++) { if(winMap[i]) { cells[i].classList.add('highlight'); playSound('explodeSound'); await new Promise(r=>setTimeout(r, 120)); cells[i].classList.remove('highlight'); cells[i].classList.add('explode'); await new Promise(r=>setTimeout(r, 200)); cells[i].classList.remove('explode'); } }
+            balance += totalWin; playSound('winSound');
+            resultDiv.innerHTML = `🎉 TUR KAZANCI: ${totalWin} TL 🎉`;
+            turKazancSpan.innerText = totalWin + ' ₺';
+            msgDiv.innerHTML = `🍬✨ PATLADI! Toplam Kazanç: ${totalWin} TL ✨🍬`;
+        } else {
+            resultDiv.innerHTML = `😔 TUR SONUCU: Kaybettiniz -${bet} TL`;
+            turKazancSpan.innerText = '0 ₺';
+            msgDiv.innerHTML = `😔 Hiç eşleşme yok! Kaybettin -${bet} TL.`;
+            playSound('loseSound');
+        }
+        saveUserData(); updateBalanceDisplay(); await new Promise(r=>setTimeout(r, 1500));
+        renderBonanza(generateBonanza()); resultDiv.innerHTML = `🎯 YENİ TUR İÇİN HAZIR`;
+        return totalWin > 0;
+    }
+    async function startBonanzaTurbo() { bonanzaTurboActive = true; document.getElementById('bonanzaTurboBtn').classList.add('turbo-active'); document.getElementById('bonanzaTurboBtn').innerHTML = '⏹️ TURBO DURDUR'; document.getElementById('bonanzaSpinBtn').disabled = true; while(bonanzaTurboActive) { let win = await playBonanzaSingle(); if(!bonanzaTurboActive) break; await new Promise(r => setTimeout(r, 2000)); if(balance < currentDonation) { document.getElementById('bonanzaMessage').innerHTML = '❌ Bakiye yetersiz! Turbo durduruldu.'; stopBonanzaTurbo(); break; } } }
+    function stopBonanzaTurbo() { bonanzaTurboActive = false; let btn = document.getElementById('bonanzaTurboBtn'); btn.classList.remove('turbo-active'); btn.innerHTML = '⚡ TURBO MOD'; document.getElementById('bonanzaSpinBtn').disabled = false; }
+    function toggleBonanzaTurbo() { if(bonanzaTurboActive) stopBonanzaTurbo(); else startBonanzaTurbo(); }
+    
+    // RULET
+    let selectedNumber = null, selectedColor = null;
+    function createRouletteNumbers() { let container=document.getElementById('rouletteNumbers'); if(!container) return; container.innerHTML=''; for(let i=0;i<=36;i++) { let numDiv=document.createElement('div'); numDiv.className='roulette-num'; numDiv.innerText=i; let isRed = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(i); numDiv.style.backgroundColor = i===0?'#0a5a0a':(isRed?'#cc0000':'#2a2a2a'); numDiv.style.border = '2px solid #ffd966'; numDiv.onclick=()=>{ document.querySelectorAll('.roulette-num').forEach(n=>n.classList.remove('selected')); numDiv.classList.add('selected'); selectedNumber=i; selectedColor=null; document.getElementById('rouletteMessage').innerHTML=`🎯 ${i} sayısı seçildi! (35x kazanç)`; }; container.appendChild(numDiv); } }
+    async function playRoulette() { let bet=parseInt(document.getElementById('rouletteBet').value); if(isNaN(bet)||bet<10) bet=10; if(bet>balance) { document.getElementById('rouletteMessage').innerHTML='Yetersiz bakiye!'; return; } if(!selectedNumber && !selectedColor) { document.getElementById('rouletteMessage').innerHTML='Bir sayı veya renk seçin!'; return; } balance-=bet; saveUserData(); updateBalanceDisplay(); let result = Math.floor(Math.random()*37); let isRedResult = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(result); let colorText = result===0?'YEŞİL':(isRedResult?'KIRMIZI':'SİYAH'); document.getElementById('rouletteResult').innerHTML=`${result} ${colorText}`; let win=0; if(selectedNumber!==null && selectedNumber===result) { win=bet*35; playSound('jackpotSound'); document.getElementById('rouletteMessage').innerHTML=`🎉 TAM SAYI! ${win} TL KAZANDIN! 🎉`; } else if(selectedColor==='red' && isRedResult && result!==0) { win=bet*2; playSound('winSound'); document.getElementById('rouletteMessage').innerHTML=`🔴 KIRMIZI KAZANDI! ${win} TL KAZANDIN!`; } else if(selectedColor==='black' && !isRedResult && result!==0) { win=bet*2; playSound('winSound'); document.getElementById('rouletteMessage').innerHTML=`⚫ SİYAH KAZANDI! ${win} TL KAZANDIN!`; } else { playSound('loseSound'); document.getElementById('rouletteMessage').innerHTML=`😔 Kaybettin! Sonuç: ${result} ${colorText}`; } if(win>0) balance+=win; saveUserData(); updateBalanceDisplay(); }
+    
+    // GATES OF OLYMPUS
+    const olympusSymbols = ['⚡', '🏛️', '👑', '💎', '🍇', '🌾', '🦚', '⭐'];
+    const olympusMultipliers = {'⚡':5, '🏛️':4, '👑':10, '💎':15, '🍇':3, '🌾':3, '🦚':8, '⭐':20};
+    let olympusGrid = [], olympusAutoActive = false;
+    function generateOlympusGrid() { let grid=[]; for(let i=0;i<25;i++) grid.push(olympusSymbols[Math.floor(Math.random()*olympusSymbols.length)]); return grid; }
+    function renderOlympusGrid(grid) { let container=document.getElementById('olympusGrid'); if(!container) return; container.innerHTML=''; for(let i=0;i<grid.length;i++) { let cell=document.createElement('div'); cell.className='olympus-symbol'; cell.innerText=grid[i]; container.appendChild(cell); } }
+    async function playOlympusSpin() {
+        let bet=parseInt(document.getElementById('olympusBet').value); if(isNaN(bet)||bet<5) bet=5; if(bet>balance) { document.getElementById('olympusMessage').innerHTML='Yetersiz bakiye!'; return 0; }
+        balance-=bet; saveUserData(); updateBalanceDisplay(); playSound('slotSpinSound');
+        let newGrid = generateOlympusGrid(); renderOlympusGrid(newGrid);
+        await new Promise(r=>setTimeout(r, 500));
+        let comboMap = new Map(); for(let item of newGrid) comboMap.set(item, (comboMap.get(item)||0)+1);
+        let totalWin = 0; for(let [item, count] of comboMap.entries()) { if(count>=3) { let multiplier = count===3?2:(count===4?5:(count>=5?10:1)); let winAmount = Math.floor(bet * multiplier * (olympusMultipliers[item]||1)); totalWin += winAmount; } }
+        if(totalWin>0) { balance+=totalWin; playSound('winSound'); document.getElementById('olympusMessage').innerHTML=`🎉 KAZANDIN! ${totalWin} TL 🎉`; } else { playSound('loseSound'); document.getElementById('olympusMessage').innerHTML=`😔 Kaybettin! -${bet} TL`; }
+        document.getElementById('olympusWin').innerText = totalWin + ' ₺';
+        saveUserData(); updateBalanceDisplay();
+        return totalWin;
+    }
+    async function startOlympusAuto() { olympusAutoActive = true; let autoBtn = document.getElementById('olympusAutoBtn'); autoBtn.classList.add('turbo-active'); autoBtn.innerHTML = '⏹️ DURDUR'; document.getElementById('olympusSpinBtn').disabled = true; while(olympusAutoActive) { await playOlympusSpin(); await new Promise(r=>setTimeout(r, 1500)); if(balance < parseInt(document.getElementById('olympusBet').value)) { document.getElementById('olympusMessage').innerHTML = '❌ Bakiye yetersiz! Otomatik durduruldu.'; stopOlympusAuto(); break; } } }
+    function stopOlympusAuto() { olympusAutoActive = false; let autoBtn = document.getElementById('olympusAutoBtn'); autoBtn.classList.remove('turbo-active'); autoBtn.innerHTML = '⚡ OTOMATİK OYUN'; document.getElementById('olympusSpinBtn').disabled = false; }
+    function toggleOlympusAuto() { if(olympusAutoActive) stopOlympusAuto(); else startOlympusAuto(); }
+    function buyOlympusFreeSpin() { let cost=2000; if(balance>=cost) { balance-=cost; saveUserData(); updateBalanceDisplay(); playOlympusSpin(); document.getElementById('olympusMessage').innerHTML='🎰 FREESPIN SATIN ALINDI!'; } else alert("Yetersiz bakiye!"); }
+    function buyOlympusSuperFreeSpin() { let cost=10000; if(balance>=cost) { balance-=cost; saveUserData(); updateBalanceDisplay(); for(let i=0;i<3;i++) setTimeout(()=>playOlympusSpin(), i*2000); document.getElementById('olympusMessage').innerHTML='⭐ SÜPER FREESPINLER SATIN ALINDI! 3 SPIN!'; } else alert("Yetersiz bakiye!"); }
+    
+    // EVENTLER
+    const dealerCardsDiv=document.getElementById('dealerCards'), playerCardsDiv=document.getElementById('playerCards'), dealerScoreSpan=document.getElementById('dealerScore'), playerScoreSpan=document.getElementById('playerScore'), bjMessageSpan=document.getElementById('bjMessage'), dealBtn=document.getElementById('dealBtn'), hitBtn=document.getElementById('hitBtn'), standBtn=document.getElementById('standBtn'), betInput=document.getElementById('betAmount');
+    if(dealBtn) dealBtn.onclick=startNewGame; if(hitBtn) hitBtn.onclick=playerHit; if(standBtn) standBtn.onclick=playerStand;
+    document.getElementById('spinBtn').onclick=spinSlot; document.getElementById('bonanzaSpinBtn').onclick=() => { if(!bonanzaTurboActive) playBonanzaSingle(); };
+    document.getElementById('bonanzaTurboBtn').onclick=toggleBonanzaTurbo;
+    document.getElementById('rouletteSpinBtn').onclick=playRoulette; 
+    document.getElementById('betRed').onclick=()=>{ selectedColor='red'; selectedNumber=null; document.getElementById('rouletteMessage').innerHTML='🔴 KIRMIZI seçildi! (2x kazanç)'; };
+    document.getElementById('betBlack').onclick=()=>{ selectedColor='black'; selectedNumber=null; document.getElementById('rouletteMessage').innerHTML='⚫ SİYAH seçildi! (2x kazanç)'; };
+    document.getElementById('olympusSpinBtn').onclick=()=>{ if(!olympusAutoActive) playOlympusSpin(); };
+    document.getElementById('olympusAutoBtn').onclick=toggleOlympusAuto;
+    document.getElementById('buyFreeSpinOlympus').onclick=buyOlympusFreeSpin;
+    document.getElementById('buySuperFreeSpinOlympus').onclick=buyOlympusSuperFreeSpin;
+    document.getElementById('decreaseBet').onclick=()=>{ if(currentDonation>10) currentDonation-=10; updateDonationDisplay(); };
+    document.getElementById('increaseBet').onclick=()=>{ if(currentDonation<1000) currentDonation+=10; updateDonationDisplay(); };
+    function updateDonationDisplay() { document.getElementById('currentDonation').innerText=currentDonation; document.getElementById('totalBet').innerText=currentDonation+' ₺'; }
+    
+    document.getElementById('singleSpinMode').onclick=()=>{ spinCount=1; turboMode=false; document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active-mode')); document.getElementById('singleSpinMode').classList.add('active-mode'); };
+    document.getElementById('tripleSpinMode').onclick=()=>{ spinCount=3; turboMode=false; document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active-mode')); document.getElementById('tripleSpinMode').classList.add('active-mode'); };
+    document.getElementById('turboSpinMode').onclick=()=>{ spinCount=1; turboMode=true; document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active-mode')); document.getElementById('turboSpinMode').classList.add('active-mode'); };
+    
+    document.getElementById('becomeDealerBtn').onclick=()=>{ isPlayerDealer=!isPlayerDealer; document.getElementById('dealerRole').innerHTML=isPlayerDealer?'🧑‍🎤 SİZ (Kurpiyer)':'🤖 KURPİYER'; document.getElementById('playerRole').innerHTML=isPlayerDealer?'🤖 BOT':'🧑‍🎤 SİZ'; bjMessageSpan.innerHTML=isPlayerDealer?'🎭 Artık kurpiyersiniz! Bot sizden kart isteyecek.':'🎭 Normal moda döndünüz.'; if(gameActive) endGame(); };
+    
+    function showMainGame() { document.getElementById('authModal').style.display='none'; document.getElementById('mainGame').style.display='block'; updateBalanceDisplay(); document.getElementById('userNameDisplay').innerText=currentUser.username; playBackgroundMusic(); createRouletteNumbers(); renderOlympusGrid(generateOlympusGrid()); }
+    document.getElementById('loginBtn').onclick=()=>{ let u=document.getElementById('loginUsername').value.trim(), p=document.getElementById('loginPassword').value; if(users[u] && users[u].password===p) { currentUser={username:u, password:users[u].password}; balance=users[u].balance; showMainGame(); } else alert("Hatalı giriş!"); };
+    document.getElementById('registerBtn').onclick=()=>{ let u=document.getElementById('regUsername').value.trim(), p=document.getElementById('regPassword').value, c=document.getElementById('regConfirmPassword').value; if(!u) { alert("Kullanıcı adı girin!"); return; } if(users[u]) { alert("Kullanıcı adı mevcut!"); return; } if(p!==c) { alert("Şifreler eşleşmiyor!"); return; } let err=validatePassword(p); if(err) { alert(err); return; } users[u]={password:p, balance:10000}; localStorage.setItem('casinoUsers', JSON.stringify(users)); alert("Hesap oluşturuldu! Giriş yapın."); document.querySelector('.tab-btn[data-tab="login"]').click(); document.getElementById('loginUsername').value=u; document.getElementById('loginPassword').value=""; };
+    document.getElementById('redeemCodeBtn').onclick=()=>{ 
+        if(!currentUser) { alert("Önce giriş yapmalısın!"); return; }
+        let code=document.getElementById('codeInput').value.toUpperCase(); 
+        if(code === 'GULER3000') { let today = new Date().toDateString(); if(!dailyCodeUsage[currentUser.username]) dailyCodeUsage[currentUser.username] = {}; if(dailyCodeUsage[currentUser.username][today]) { alert("❌ Bu kodu bugün zaten kullandın!"); return; } balance += 3000; dailyCodeUsage[currentUser.username][today] = true; localStorage.setItem('dailyCodeUsage', JSON.stringify(dailyCodeUsage)); saveUserData(); updateBalanceDisplay(); alert('🎉 3000 TL kazandınız!'); playSound('winSound'); return; }
+        let codes={'GULER100':55000,'HALIL200':75000}; if(!codes[code]) { alert("Geçersiz kod!"); return; }
+        if(!userCodeUsage[currentUser.username]) userCodeUsage[currentUser.username] = {};
+        if(!userCodeUsage[currentUser.username][code]) userCodeUsage[currentUser.username][code] = 0;
+        if(userCodeUsage[currentUser.username][code] >= 2) { alert("❌ Bu kodu zaten 2 kez kullandın!"); return; }
+        balance+=codes[code]; userCodeUsage[currentUser.username][code]++; localStorage.setItem('userCodeUsage', JSON.stringify(userCodeUsage)); saveUserData(); updateBalanceDisplay(); alert('🎉 '+codes[code]+' TL kazandınız! (' + userCodeUsage[currentUser.username][code] + '/2 kez)'); playSound('winSound');
+    };
+    document.getElementById('logoutBtn').onclick=()=>{ if(bonanzaTurboActive) stopBonanzaTurbo(); if(olympusAutoActive) stopOlympusAuto(); currentUser=null; location.reload(); };
+    
+    document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',function(){ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); let tab=this.getAttribute('data-tab'); document.getElementById('loginTab').classList.toggle('active',tab==='login'); document.getElementById('registerTab').classList.toggle('active',tab==='register'); }));
+    document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',function(){ let game=this.getAttribute('data-game'); document.querySelectorAll('.game-view').forEach(v=>v.classList.remove('active-view')); document.getElementById(game+'View').classList.add('active-view'); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); changeBackground(game); if(bonanzaTurboActive && game !== 'bonanza') stopBonanzaTurbo(); if(olympusAutoActive && game !== 'olympus') stopOlympusAuto(); }));
+    
+    updateDonationDisplay(); document.getElementById('authModal').style.display='flex'; renderBonanza(generateBonanza());
+    function createFloatingCards() { let bg=document.getElementById('animatedBg'); if(!bg) return; for(let i=0;i<30;i++) { let card=document.createElement('div'); card.className='floating-card'; card.innerHTML='♠♥♣♦'[Math.floor(Math.random()*4)]; card.style.left=Math.random()*100+'%'; card.style.animationDuration=12+Math.random()*15+'s'; card.style.animationDelay=Math.random()*10+'s'; card.style.fontSize=40+Math.random()*50+'px'; bg.appendChild(card); } }
+    createFloatingCards();
+    document.addEventListener('keydown',(e)=>{ if(e.code==='Space') { if(document.getElementById('bonanzaView').classList.contains('active-view') && !bonanzaTurboActive) { e.preventDefault(); playBonanzaSingle(); } else if(document.getElementById('olympusView').classList.contains('active-view')) { e.preventDefault(); playOlympusSpin(); } } });
+</script>
+</body>
+</html>
